@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "179458758468",
+    "project_id": "bugsday-5de0e",
+    "storage_bucket": "bugsday-5de0e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:179458758468:android:1341547af0d4d8e40ae911",
+        "android_client_info": {
+          "package_name": "com.bugsday.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "179458758468-363fbn6as7i49ivbub4jgtcngaatclbn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkoHSnf19l1EVzrNjQjGp8BSaL2e6RqQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "179458758468-363fbn6as7i49ivbub4jgtcngaatclbn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
