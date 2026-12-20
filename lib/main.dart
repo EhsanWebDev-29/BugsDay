@@ -9,6 +9,8 @@ import 'services/overlay_service.dart';
 
 import 'screens/home_screen.dart';
 
+import 'theme/ladybug_theme.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -24,14 +26,7 @@ class BugsDayApp extends StatelessWidget {
     return MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3D6B35), // Primary dark green
-          primary: const Color(0xFF3D6B35),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFFAF7EE),
-        useMaterial3: true,
-      ),
+      theme: LadybugTheme.darkTheme,
       home: const AuthGate(),
     );
   }

@@ -9,6 +9,11 @@ import '../services/auth_service.dart';
 import '../services/database_service.dart';
 import '../services/overlay_service.dart';
 import '../services/sync_service.dart';
+import '../theme/ladybug_background.dart';
+import '../theme/ladybug_button.dart';
+import '../theme/ladybug_card.dart';
+import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_typography.dart';
 import 'editor_screen.dart';
 import 'project_screen.dart';
 import 'settings_screen.dart';
@@ -32,27 +37,35 @@ class _HomeScreenWrapperState extends State<HomeScreenWrapper> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        selectedItemColor: const Color(0xFF3D6B35),
-        unselectedItemColor: Colors.grey.shade600,
-        backgroundColor: Colors.white,
-        elevation: 8,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: LadybugColors.bgGradientStart.withValues(alpha: 0.92),
+          border: const Border(
+            top: BorderSide(color: LadybugColors.cardBorder, width: 1.0),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          selectedItemColor: LadybugColors.textError,
+          unselectedItemColor: LadybugColors.textCaption,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          onTap: (index) {
+            setState(() {
+              _currentIndex = index;
+            });
+          },
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings),
+              label: 'Settings',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -228,8 +241,19 @@ class _HomeScreenState extends State<HomeScreen> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Testing was interrupted'),
-          content: Text('Your saved bugs in "$projectName" are safe. Would you like to resume testing or start a new session?'),
+          backgroundColor: LadybugColors.cardBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: LadybugColors.cardBorder),
+          ),
+          title: Text(
+            'Testing was interrupted',
+            style: LadybugTypography.bodyBold.copyWith(fontSize: 18),
+          ),
+          content: Text(
+            'Your saved bugs in "$projectName" are safe. Would you like to resume testing or start a new session?',
+            style: LadybugTypography.caption.copyWith(fontSize: 14),
+          ),
           actions: [
             TextButton(
               onPressed: () async {
@@ -237,12 +261,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 await _dbService.closeAllInterruptedSessions(user.uid);
                 await _loadProjects();
               },
-              child: const Text('Start New'),
+              child: const Text('Start New', style: TextStyle(color: LadybugColors.textCaption)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3D6B35),
+                backgroundColor: LadybugColors.btnGradientMid1,
                 foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () async {
                 Navigator.pop(context);
@@ -325,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Could not start testing overlay. Please try again.'),
-              backgroundColor: Color(0xFFD32F2F),
+              backgroundColor: LadybugColors.textError,
             ),
           );
         }
@@ -397,284 +424,211 @@ class _HomeScreenState extends State<HomeScreen> {
     final bool isStartEnabled = trimmedName.isNotEmpty && !_isCreatingProject;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7EE),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _loadProjects,
-          color: const Color(0xFF3D6B35),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Bar: Avatar, Greeting & Bell
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: const Color(0xFF3D6B35),
-                      backgroundImage:
-                          user?.photoURL != null ? NetworkImage(user!.photoURL!) : null,
-                      child: user?.photoURL == null
-                          ? const Icon(Icons.person, color: Colors.white, size: 20)
-                          : null,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Hello, $firstName!',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E312D),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.notifications_none, color: Color(0xFF3D6B35)),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('No new notifications.')),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Main App Title
-                const Text(
-                  AppConfig.appName,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF3D6B35),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Section: Create New Project
-                const Text(
-                  'Create New Project',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E312D),
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                // Card with Light Green Border
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFA5D6A7), width: 1.5),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 4,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      body: LadybugBackground(
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: _loadProjects,
+            color: LadybugColors.btnGradientMid1,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Header Bar: User Profile Avatar + Glowing Ring, Name, & Ladybug Icon
+                  Row(
                     children: [
-                      const Text(
-                        'New Testing Session',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D6B35),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Label & Text Field
-                      const Text(
-                        'Project Name',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF616161),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _projectNameController,
-                        maxLength: 60,
-                        decoration: InputDecoration(
-                          hintText: 'e.g., ecommerce_app_testing',
-                          counterText: '',
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          filled: true,
-                          fillColor: const Color(0xFFFAF7EE),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: LadybugColors.btnGradientMid1,
+                            width: 2.0,
                           ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: Color(0xFF3D6B35), width: 2),
-                          ),
-                          errorText: _nameError,
-                          suffixIcon: trimmedName.isNotEmpty
-                              ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.check_circle, color: Color(0xFF3D6B35), size: 20),
-                                    IconButton(
-                                      icon: const Icon(Icons.cancel, size: 20, color: Colors.grey),
-                                      onPressed: () {
-                                        _projectNameController.clear();
-                                      },
-                                    ),
-                                  ],
-                                )
+                          boxShadow: [
+                            BoxShadow(
+                              color: LadybugColors.btnGradientMid1.withValues(alpha: 0.4),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          radius: 20,
+                          backgroundColor: LadybugColors.cardBackground,
+                          backgroundImage: user?.photoURL != null
+                              ? NetworkImage(user!.photoURL!)
+                              : null,
+                          child: user?.photoURL == null
+                              ? const Icon(Icons.person, color: Colors.white, size: 20)
                               : null,
                         ),
                       ),
-                      const SizedBox(height: 16), // Small gap (about 16px)
-
-                      // Start Testing Full Width Button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton.icon(
-                          onPressed: isStartEnabled ? _startTesting : null,
-                          icon: _isCreatingProject
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(Icons.play_arrow),
-                          label: const Text(
-                            'Start Testing',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF3D6B35),
-                            disabledBackgroundColor: Colors.grey.shade400,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Hello, $firstName!',
+                          style: LadybugTypography.titleMedium,
                         ),
                       ),
-
-                      // Helper Box (shown only once)
-                      if (_showHelperBox) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE8F5E9),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFA5D6A7)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.lightbulb_outline, color: Color(0xFF3D6B35), size: 22),
-                              const SizedBox(width: 10),
-                              const Expanded(
-                                child: Text(
-                                  'App will minimize to a floating button. Tap it anytime to capture screenshots, annotate, and write bug notes.',
-                                  style: TextStyle(color: Color(0xFF2E312D), fontSize: 12),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: _markHelperBoxSeen,
-                                child: const Icon(Icons.close, size: 18, color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ],
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 18),
 
-                // Section: Recent Projects
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Recent Projects',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E312D),
+                  // Main App Title with Ladybug Emoji / Vector
+                  Row(
+                    children: [
+                      Text(
+                        AppConfig.appName,
+                        style: LadybugTypography.titleLarge.copyWith(fontSize: 28),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        'View All',
-                        style: TextStyle(
-                          color: Color(0xFF3D6B35),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                      const SizedBox(width: 8),
+                      const Text('🐞', style: TextStyle(fontSize: 26)),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
 
-                // Projects List
-                if (_isLoading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.0),
-                      child: CircularProgressIndicator(color: Color(0xFF3D6B35)),
-                    ),
-                  )
-                else if (_projects.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE0E0E0)),
-                    ),
-                    child: const Column(
+                  // Section Title: Create New Project
+                  Text(
+                    'Create New Project',
+                    style: LadybugTypography.sectionHeading,
+                  ),
+                  const SizedBox(height: 10),
+
+                  // New Testing Session Card
+                  LadybugCard(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.folder_open, size: 48, color: Colors.grey),
-                        SizedBox(height: 10),
                         Text(
-                          'No testing sessions yet.',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                          'New Testing Session',
+                          style: LadybugTypography.bodyBold,
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 14),
+
+                        // Label & Input Field
                         Text(
-                          'Create a project above to start tracking bugs.',
-                          style: TextStyle(color: Colors.grey, fontSize: 12),
+                          'Project Name',
+                          style: LadybugTypography.caption,
                         ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _projectNameController,
+                          maxLength: 60,
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          decoration: InputDecoration(
+                            hintText: 'e.g., ecommerce_app_testing',
+                            counterText: '',
+                            errorText: _nameError,
+                            suffixIcon: trimmedName.isNotEmpty
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.check_circle, color: LadybugColors.btnGradientMid1, size: 20),
+                                      IconButton(
+                                        icon: const Icon(Icons.cancel, size: 20, color: LadybugColors.textCaption),
+                                        onPressed: () {
+                                          _projectNameController.clear();
+                                        },
+                                      ),
+                                    ],
+                                  )
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Start Testing Glossy Button
+                        LadybugButton(
+                          text: 'Start Testing',
+                          icon: Icons.play_arrow,
+                          isLoading: _isCreatingProject,
+                          onPressed: isStartEnabled ? _startTesting : null,
+                        ),
+
+                        // Helper Box (shown once)
+                        if (_showHelperBox) ...[
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1F1A1A),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: LadybugColors.btnGradientMid1.withValues(alpha: 0.3)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.lightbulb_outline, color: LadybugColors.textWarmCream, size: 22),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'App will minimize to a floating button. Tap it anytime to capture screenshots, annotate, and write bug notes.',
+                                    style: LadybugTypography.caption.copyWith(fontSize: 12),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: _markHelperBoxSeen,
+                                  child: const Icon(Icons.close, size: 18, color: LadybugColors.textCaption),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
-                  )
-                else
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _projects.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final project = _projects[index];
-                      return _buildProjectCard(project);
-                    },
                   ),
-              ],
+                  const SizedBox(height: 24),
+
+                  // Section Title: Recent Projects
+                  Text(
+                    'Recent Projects',
+                    style: LadybugTypography.sectionHeading,
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Projects List
+                  if (_isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24.0),
+                        child: CircularProgressIndicator(color: LadybugColors.btnGradientMid1),
+                      ),
+                    )
+                  else if (_projects.isEmpty)
+                    LadybugCard(
+                      child: Center(
+                        child: Column(
+                          children: [
+                            const Icon(Icons.folder_open, size: 48, color: LadybugColors.textCaption),
+                            const SizedBox(height: 10),
+                            Text(
+                              'No testing sessions yet.',
+                              style: LadybugTypography.caption.copyWith(fontSize: 14),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Create a project above to start tracking bugs.',
+                              style: LadybugTypography.caption.copyWith(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _projects.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final project = _projects[index];
+                        return _buildProjectCard(project);
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -688,17 +642,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
     switch (project.status) {
       case 'Active Testing':
-        badgeColor = const Color(0xFF3D6B35);
-        badgeBg = const Color(0xFFE8F5E9);
+        badgeColor = LadybugColors.statusActiveText;
+        badgeBg = LadybugColors.statusActiveBg;
         break;
       case 'Saved offline':
         badgeColor = const Color(0xFF66BB6A);
-        badgeBg = const Color(0xFFF1F8E9);
+        badgeBg = const Color(0xFF122D16);
         break;
       case 'Stopped':
       default:
-        badgeColor = Colors.grey.shade700;
-        badgeBg = Colors.grey.shade200;
+        badgeColor = LadybugColors.statusStoppedText;
+        badgeBg = LadybugColors.statusStoppedBg;
         break;
     }
 
@@ -712,14 +666,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
         await _loadProjects();
       },
-      child: Card(
-        color: Colors.white,
-        elevation: 1.5,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE0E0E0), width: 1),
-        ),
-      child: Padding(
+      child: LadybugCard(
         padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
@@ -729,31 +676,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     project.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E312D),
-                    ),
+                    style: LadybugTypography.bodyBold,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${project.bugCount} Bugs Captured • Updated ${_formatRelativeTime(project.updatedAt)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: LadybugTypography.caption,
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
 
-            // Status Badge
+            // Status Badge Pill
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: badgeBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: badgeColor.withValues(alpha: 0.5)),
               ),
               child: Text(
@@ -768,7 +708,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
