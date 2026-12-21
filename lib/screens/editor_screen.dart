@@ -866,7 +866,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       maxLines: 4,
                       style: const TextStyle(color: Colors.white, fontSize: 14),
                       decoration: const InputDecoration(
-                        hintText: 'Checkout page pe promo code apply karne par page freeze ho raha hai...',
+                        hintText: 'Describe bugs in your words...',
                       ),
                     ),
                     const SizedBox(height: 6),

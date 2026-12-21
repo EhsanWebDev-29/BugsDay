@@ -36,6 +36,8 @@ class LadybugSnackBar {
   }) {
     List<Color> gradientColors;
     Color glowColor;
+    Color iconColor;
+    Color borderColor;
     IconData icon;
 
     switch (type) {
@@ -47,16 +49,20 @@ class LadybugSnackBar {
           Color(0xFF8B0000),
         ];
         glowColor = const Color(0xFFFF5247);
+        iconColor = Colors.white;
+        borderColor = Colors.white.withValues(alpha: 0.35);
         icon = Icons.error_outline;
         break;
       case SnackBarType.info:
         gradientColors = const [
-          Color(0xFF42A5F5),
-          Color(0xFF1E88E5),
-          Color(0xFF1565C0),
-          Color(0xFF0D47A1),
+          Color(0xFF381518), // Dark glossy red top highlight
+          Color(0xFF2B1013), // Dark card glass burgundy
+          Color(0xFF1F0C0F), // Dark glass mid
+          Color(0xFF180A0C), // Deep jet black base
         ];
-        glowColor = const Color(0xFF1E88E5);
+        glowColor = const Color(0xFFE5392B);
+        iconColor = const Color(0xFFFF5247); // Red info icon
+        borderColor = const Color(0xFFE5392B).withValues(alpha: 0.5);
         icon = Icons.info_outline;
         break;
       case SnackBarType.success:
@@ -67,6 +73,8 @@ class LadybugSnackBar {
           LadybugColors.btnGradientBottom,
         ];
         glowColor = LadybugColors.btnGlow;
+        iconColor = Colors.white;
+        borderColor = Colors.white.withValues(alpha: 0.35);
         icon = Icons.check_circle_outline;
         break;
     }
@@ -102,7 +110,7 @@ class LadybugSnackBar {
                 stops: const [0.0, 0.35, 0.7, 1.0],
               ),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: borderColor,
                 width: 1.0,
               ),
             ),
@@ -121,8 +129,8 @@ class LadybugSnackBar {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white.withValues(alpha: 0.35),
-                          Colors.white.withValues(alpha: 0.05),
+                          Colors.white.withValues(alpha: 0.25),
+                          Colors.white.withValues(alpha: 0.03),
                         ],
                       ),
                     ),
@@ -132,7 +140,7 @@ class LadybugSnackBar {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
-                      Icon(icon, color: Colors.white, size: 20),
+                      Icon(icon, color: iconColor, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
