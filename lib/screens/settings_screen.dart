@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../theme/ladybug_background.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 
 /// Settings screen for Account management and About information in Ladybug Dark Theme
@@ -81,10 +82,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openUrl(String url) async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     if (url.contains('bugsday.app') || url.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Coming soon')),
+      LadybugSnackBar.show(
+        context,
+        message: 'Coming soon',
+        type: SnackBarType.info,
       );
       return;
     }
@@ -92,8 +94,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else if (mounted) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Coming soon')),
+      LadybugSnackBar.show(
+        context,
+        message: 'Coming soon',
+        type: SnackBarType.info,
       );
     }
   }
