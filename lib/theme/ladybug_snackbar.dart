@@ -9,12 +9,12 @@ enum SnackBarType { success, error, info }
 class LadybugSnackBar {
   /// Shows a glossy 3D Ladybug SnackBar on the provided ScaffoldMessenger
   static void show(
-    BuildContext context, {
-    required String message,
-    SnackBarType type = SnackBarType.success,
-    Duration duration = const Duration(seconds: 3),
-    SnackBarAction? action,
-  }) {
+      BuildContext context, {
+        required String message,
+        SnackBarType type = SnackBarType.success,
+        Duration duration = const Duration(seconds: 2),
+        SnackBarAction? action,
+      }) {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
@@ -31,7 +31,7 @@ class LadybugSnackBar {
   static SnackBar build({
     required String message,
     SnackBarType type = SnackBarType.success,
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const Duration(seconds: 2),
     SnackBarAction? action,
   }) {
     List<Color> gradientColors;
@@ -43,38 +43,38 @@ class LadybugSnackBar {
     switch (type) {
       case SnackBarType.error:
         gradientColors = const [
-          Color(0xFFFF5247),
-          Color(0xFFD32F2F),
-          Color(0xFFB71C1C),
-          Color(0xFF8B0000),
+          Color(0xFF3D1214), // Deep crimson top highlight
+          Color(0xFF290B0D), // Dark crimson glass mid 1
+          Color(0xFF1F080A), // Dark crimson glass mid 2
+          Color(0xFF1A0607), // Deep obsidian base
         ];
-        glowColor = const Color(0xFFFF5247);
-        iconColor = Colors.white;
-        borderColor = Colors.white.withValues(alpha: 0.35);
+        glowColor = const Color(0xFFFF3B30);
+        iconColor = const Color(0xFFFF5247);
+        borderColor = const Color(0xFFFF3B30).withValues(alpha: 0.7);
         icon = Icons.error_outline;
         break;
       case SnackBarType.info:
         gradientColors = const [
-          Color(0xFF381518), // Dark glossy red top highlight
-          Color(0xFF2B1013), // Dark card glass burgundy
-          Color(0xFF1F0C0F), // Dark glass mid
-          Color(0xFF180A0C), // Deep jet black base
+          Color(0xFF162233), // Dark sapphire top highlight
+          Color(0xFF0E1621), // Dark blue glass mid 1
+          Color(0xFF0B111A), // Dark blue glass mid 2
+          Color(0xFF090E14), // Deep obsidian base
         ];
-        glowColor = const Color(0xFFE5392B);
-        iconColor = const Color(0xFFFF5247); // Red info icon
-        borderColor = const Color(0xFFE5392B).withValues(alpha: 0.5);
+        glowColor = const Color(0xFF38BDF8);
+        iconColor = const Color(0xFF38BDF8);
+        borderColor = const Color(0xFF38BDF8).withValues(alpha: 0.7);
         icon = Icons.info_outline;
         break;
       case SnackBarType.success:
         gradientColors = const [
-          LadybugColors.btnGradientTop,
-          LadybugColors.btnGradientMid1,
-          LadybugColors.btnGradientMid2,
-          LadybugColors.btnGradientBottom,
+          Color(0xFF162920), // Dark emerald top highlight
+          Color(0xFF0F1C16), // Dark green glass mid 1
+          Color(0xFF0C1712), // Dark green glass mid 2
+          Color(0xFF09120E), // Deep obsidian base
         ];
-        glowColor = LadybugColors.btnGlow;
-        iconColor = Colors.white;
-        borderColor = Colors.white.withValues(alpha: 0.35);
+        glowColor = const Color(0xFF2ECC71);
+        iconColor = const Color(0xFF2ECC71);
+        borderColor = const Color(0xFF2ECC71).withValues(alpha: 0.7);
         icon = Icons.check_circle_outline;
         break;
     }
@@ -89,14 +89,7 @@ class LadybugSnackBar {
       content: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: glowColor.withValues(alpha: 0.45),
-              blurRadius: 12,
-              spreadRadius: 1,
-              offset: const Offset(0, 4),
-            ),
-          ],
+
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
