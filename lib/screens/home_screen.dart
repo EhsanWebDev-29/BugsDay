@@ -13,6 +13,7 @@ import '../theme/ladybug_background.dart';
 import '../theme/ladybug_button.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 import 'editor_screen.dart';
 import 'project_screen.dart';
@@ -330,8 +331,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final grantedMedia = await NativeOverlayService.requestMediaProjection();
       if (!grantedMedia) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Screen capture permission is required.')),
+          LadybugSnackBar.show(
+            context,
+            message: 'Screen capture permission is required.',
+            type: SnackBarType.info,
           );
           setState(() {
             _isCreatingProject = false;
@@ -349,11 +352,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!started) {
         debugPrint('[BugsDayCapture] Service start failed or timed out. Aborting session creation.');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Could not start testing overlay. Please try again.'),
-              backgroundColor: LadybugColors.textError,
-            ),
+          LadybugSnackBar.show(
+            context,
+            message: 'Could not start testing overlay. Please try again.',
+            type: SnackBarType.error,
           );
         }
         return;
@@ -381,8 +383,10 @@ class _HomeScreenState extends State<HomeScreen> {
       await NativeOverlayService.minimizeApp();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error creating session: ${e.toString()}')),
+        LadybugSnackBar.show(
+          context,
+          message: 'Error creating session: ${e.toString()}',
+          type: SnackBarType.error,
         );
       }
     } finally {

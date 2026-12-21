@@ -14,6 +14,7 @@ import '../theme/ladybug_background.dart';
 import '../theme/ladybug_button.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 
 /// Screen displaying the bug sequence log and controls for a project in Ladybug Dark Theme
@@ -77,11 +78,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   Future<void> _resumeTesting() async {
     if (_project.bugCount >= AppConfig.bugLimitPerProject) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This project has 100 bugs. Generate PDF or start a new project.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'This project has 100 bugs. Generate PDF or start a new project.',
+        type: SnackBarType.error,
       );
       return;
     }
@@ -95,8 +95,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final bool grantedMedia = await NativeOverlayService.requestMediaProjection();
     if (!grantedMedia) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Screen capture permission is required to resume testing.')),
+      LadybugSnackBar.show(
+        context,
+        message: 'Screen capture permission is required to resume testing.',
+        type: SnackBarType.info,
       );
       return;
     }
@@ -109,11 +111,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
     if (!started) {
       debugPrint('[BugsDayCapture] Resume testing service start failed.');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not start testing overlay. Please try again.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Could not start testing overlay. Please try again.',
+        type: SnackBarType.error,
       );
       return;
     }
@@ -127,8 +128,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   Future<File?> _generatePdfFile() async {
     if (_bugs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No bugs captured in this project yet.')),
+      LadybugSnackBar.show(
+        context,
+        message: 'No bugs captured in this project yet.',
+        type: SnackBarType.info,
       );
       return null;
     }
@@ -147,8 +150,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
       return pdfFile;
     } catch (e) {
       if (!mounted) return null;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
+      LadybugSnackBar.show(
+        context,
+        message: 'Failed to generate PDF: ${e.toString()}',
+        type: SnackBarType.error,
       );
       return null;
     } finally {
@@ -163,26 +168,27 @@ class _ProjectScreenState extends State<ProjectScreen> {
   Future<void> _handleGeneratePdf() async {
     final File? file = await _generatePdfFile();
     if (file != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('PDF saved to Downloads/BugsDay'),
-          backgroundColor: LadybugColors.btnGradientMid1,
+      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        LadybugSnackBar.build(
+          message: 'PDF saved to Downloads/BugsDay',
+          type: SnackBarType.success,
+          duration: const Duration(seconds: 4),
           action: SnackBarAction(
             label: 'OPEN',
             textColor: Colors.white,
             onPressed: () async {
               final bool opened = await NativeOverlayService.openPdfFile(file.path);
               if (!opened && mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('No PDF viewer app found or could not open file.'),
-                    backgroundColor: LadybugColors.textError,
-                  ),
+                LadybugSnackBar.show(
+                  context,
+                  message: 'No PDF viewer app found or could not open file.',
+                  type: SnackBarType.error,
                 );
               }
             },
           ),
-          duration: const Duration(seconds: 4),
         ),
       );
     }
@@ -254,9 +260,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         dialogNavigator.pop();
                         navigator.pop(true);
                         messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text('Project deleted successfully.'),
-                            backgroundColor: LadybugColors.btnGradientMid1,
+                          LadybugSnackBar.build(
+                            message: 'Project deleted successfully.',
+                            type: SnackBarType.success,
                           ),
                         );
                       } catch (e, stack) {
@@ -268,10 +274,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         });
                         dialogNavigator.pop();
                         messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text('Could not delete project from cloud. Please try again.'),
-                            backgroundColor: LadybugColors.textError,
-                            duration: Duration(seconds: 4),
+                          LadybugSnackBar.build(
+                            message: 'Could not delete project from cloud. Please try again.',
+                            type: SnackBarType.error,
+                            duration: const Duration(seconds: 4),
                           ),
                         );
                       }

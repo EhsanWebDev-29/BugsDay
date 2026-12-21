@@ -6,6 +6,7 @@ import '../theme/ladybug_background.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
 import '../theme/ladybug_icon.dart';
+import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -27,14 +28,18 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final credential = await _authService.signInWithGoogle();
       if (credential == null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sign-in canceled by user.')),
+        LadybugSnackBar.show(
+          context,
+          message: 'Sign-in canceled by user.',
+          type: SnackBarType.info,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sign-in failed: ${e.toString()}')),
+        LadybugSnackBar.show(
+          context,
+          message: 'Sign-in failed: ${e.toString()}',
+          type: SnackBarType.error,
         );
       }
     } finally {

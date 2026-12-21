@@ -13,6 +13,7 @@ import '../services/overlay_service.dart';
 import '../theme/ladybug_button.dart';
 import '../theme/ladybug_colors.dart';
 import '../theme/ladybug_icon.dart';
+import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 
 /// Available markup tools for editor annotations
@@ -197,11 +198,10 @@ class _EditorScreenState extends State<EditorScreen> {
     debugPrint('[BugsDayCapture] _onCropImage callback received: ${croppedBytes.length} bytes');
     if (croppedBytes.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Crop area is not valid. Please adjust crop box and try again.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Crop area is not valid. Please adjust crop box and try again.',
+        type: SnackBarType.error,
       );
       return;
     }
@@ -227,11 +227,10 @@ class _EditorScreenState extends State<EditorScreen> {
     } catch (e, stack) {
       debugPrint('[BugsDayCapture] Exception in _onCropImage: $e\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not crop image. Please try again.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Could not crop image. Please try again.',
+        type: SnackBarType.error,
       );
     }
   }
@@ -409,18 +408,19 @@ class _EditorScreenState extends State<EditorScreen> {
   Future<void> _saveBug() async {
     final String desc = _descriptionController.text.trim();
     if (desc.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please describe the issue before saving.')),
+      LadybugSnackBar.show(
+        context,
+        message: 'Please describe the issue before saving.',
+        type: SnackBarType.info,
       );
       return;
     }
 
     if (_wordCount > AppConfig.maxDescriptionWords) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Description cannot exceed 1000 words.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Description cannot exceed 1000 words.',
+        type: SnackBarType.error,
       );
       return;
     }
@@ -481,12 +481,11 @@ class _EditorScreenState extends State<EditorScreen> {
 
       if (!mounted) return;
       debugPrint('[BugsDayCapture] Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved successfully.');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved to project!'),
-          backgroundColor: LadybugColors.btnGradientMid1,
-          duration: const Duration(seconds: 2),
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved to project!',
+        type: SnackBarType.success,
+        duration: const Duration(seconds: 2),
       );
 
       await Future.delayed(const Duration(seconds: 2));
@@ -496,11 +495,10 @@ class _EditorScreenState extends State<EditorScreen> {
     } catch (e, stack) {
       debugPrint('[BugsDayCapture] Failed to save bug: $e\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not save bug report. Please try again.'),
-          backgroundColor: LadybugColors.textError,
-        ),
+      LadybugSnackBar.show(
+        context,
+        message: 'Could not save bug report. Please try again.',
+        type: SnackBarType.error,
       );
     } finally {
       if (mounted) {
@@ -709,11 +707,10 @@ class _EditorScreenState extends State<EditorScreen> {
                           } catch (e, stack) {
                             debugPrint('[BugsDayCapture] InvalidRectError in _cropController.crop(): $e\n$stack');
                             if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Crop area is not valid. Please adjust crop box and try again.'),
-                                  backgroundColor: LadybugColors.textError,
-                                ),
+                              LadybugSnackBar.show(
+                                context,
+                                message: 'Crop area is not valid. Please adjust crop box and try again.',
+                                type: SnackBarType.error,
                               );
                             }
                           }
