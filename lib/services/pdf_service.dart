@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/bug_model.dart';
 import '../models/project_model.dart';
 
+/// PDF Generation Service with Ladybug Red Styling and Light Printable Background
 class PdfService {
   /// Generate Bug Report PDF file saved to Downloads/BugsDay/
   static Future<File> generatePdf({
@@ -25,7 +26,7 @@ class PdfService {
 
     debugPrint('[BugsDayCapture] Generating PDF: $fileName for ${bugs.length} bugs');
 
-    // Build PDF Pages
+    // Build PDF Pages with light background for optimal printing
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -58,23 +59,23 @@ class PdfService {
         },
         build: (pw.Context context) {
           return [
-            // Cover Header Block
+            // Cover Header Block with Ladybug Red Accent
             pw.Container(
               padding: const pw.EdgeInsets.all(16),
               decoration: pw.BoxDecoration(
                 color: PdfColor.fromHex('#FAF7EE'),
                 borderRadius: pw.BorderRadius.circular(8),
-                border: pw.Border.all(color: PdfColor.fromHex('#3D6B35'), width: 1.5),
+                border: pw.Border.all(color: PdfColor.fromHex('#E5392B'), width: 1.5),
               ),
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'BugsDay',
+                    'BugsDay 🐞',
                     style: pw.TextStyle(
                       fontSize: 24,
                       fontWeight: pw.FontWeight.bold,
-                      color: PdfColor.fromHex('#3D6B35'),
+                      color: PdfColor.fromHex('#E5392B'),
                     ),
                   ),
                   pw.SizedBox(height: 4),
@@ -94,12 +95,19 @@ class PdfService {
                         'Generated: $formattedDate',
                         style: pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
                       ),
-                      pw.Text(
-                        'Total Bugs: ${bugs.length}',
-                        style: pw.TextStyle(
-                          fontSize: 11,
-                          fontWeight: pw.FontWeight.bold,
-                          color: PdfColor.fromHex('#3D6B35'),
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: pw.BoxDecoration(
+                          color: PdfColor.fromHex('#E5392B'),
+                          borderRadius: pw.BorderRadius.circular(12),
+                        ),
+                        child: pw.Text(
+                          'Total Bugs: ${bugs.length}',
+                          style: pw.TextStyle(
+                            fontSize: 10,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -120,13 +128,14 @@ class PdfService {
                 margin: const pw.EdgeInsets.only(bottom: 24),
                 padding: const pw.EdgeInsets.all(12),
                 decoration: pw.BoxDecoration(
+                  color: PdfColor.fromHex('#FFFFFF'),
                   border: pw.Border.all(color: PdfColors.grey300),
                   borderRadius: pw.BorderRadius.circular(8),
                 ),
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    // Bug Header Line
+                    // Bug Header Line with Red Accent
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
@@ -135,7 +144,7 @@ class PdfService {
                           style: pw.TextStyle(
                             fontSize: 14,
                             fontWeight: pw.FontWeight.bold,
-                            color: PdfColor.fromHex('#3D6B35'),
+                            color: PdfColor.fromHex('#E5392B'),
                           ),
                         ),
                         pw.Text(
@@ -171,7 +180,7 @@ class PdfService {
                     pw.SizedBox(height: 4),
                     pw.Text(
                       bug.description,
-                      style: const pw.TextStyle(fontSize: 10),
+                      style: pw.TextStyle(fontSize: 10, color: PdfColor.fromHex('#2E312D')),
                     ),
                   ],
                 ),

@@ -10,6 +10,10 @@ import '../config/app_config.dart';
 import '../models/project_model.dart';
 import '../services/database_service.dart';
 import '../services/overlay_service.dart';
+import '../theme/ladybug_button.dart';
+import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_icon.dart';
+import '../theme/ladybug_typography.dart';
 
 /// Available markup tools for editor annotations
 enum MarkupTool { pen, arrow, rectangle, text, crop }
@@ -94,7 +98,7 @@ Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
 }
 
-/// Screen for cropping, annotating (vector markup), and saving bug reports
+/// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
   final ProjectModel project;
@@ -121,7 +125,7 @@ class _EditorScreenState extends State<EditorScreen> {
   int _sequenceNumber = 1;
 
   MarkupTool _selectedTool = MarkupTool.pen;
-  Color _selectedColor = const Color(0xFFD32F2F); // Default Red
+  Color _selectedColor = LadybugColors.btnGradientMid1; // Default Ladybug Red
   double _thickness = 4.0; // 2.0 to 12.0 px
 
   final List<MarkupItem> _markupItems = [];
@@ -135,7 +139,7 @@ class _EditorScreenState extends State<EditorScreen> {
   int _wordCount = 0;
 
   final List<Color> _colors = const [
-    Color(0xFFD32F2F), // Red
+    LadybugColors.btnGradientMid1, // Red
     Color(0xFFFBC02D), // Yellow
     Color(0xFF3D6B35), // Green
     Color(0xFF2196F3), // Blue
@@ -196,7 +200,7 @@ class _EditorScreenState extends State<EditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Crop area is not valid. Please adjust crop box and try again.'),
-          backgroundColor: Color(0xFFD32F2F),
+          backgroundColor: LadybugColors.textError,
         ),
       );
       return;
@@ -226,7 +230,7 @@ class _EditorScreenState extends State<EditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not crop image. Please try again.'),
-          backgroundColor: Color(0xFFD32F2F),
+          backgroundColor: LadybugColors.textError,
         ),
       );
     }
@@ -238,7 +242,6 @@ class _EditorScreenState extends State<EditorScreen> {
     super.dispose();
   }
 
-  /// Converts touch position inside container to normalized coordinate (0.0 to 1.0)
   Offset? _toNormalizedOffset(Offset localPos, Rect renderedRect) {
     if (renderedRect.width <= 0 || renderedRect.height <= 0) return null;
     final double clampedX = localPos.dx.clamp(renderedRect.left, renderedRect.right);
@@ -315,22 +318,29 @@ class _EditorScreenState extends State<EditorScreen> {
     final TextEditingController textController = TextEditingController();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Text Annotation'),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LadybugColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: LadybugColors.cardBorder),
+        ),
+        title: Text('Add Text Annotation', style: LadybugTypography.bodyBold.copyWith(fontSize: 18)),
         content: TextField(
           controller: textController,
           autofocus: true,
+          style: const TextStyle(color: Colors.white, fontSize: 14),
           decoration: const InputDecoration(hintText: 'Enter text here...'),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel', style: TextStyle(color: LadybugColors.textCaption)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3D6B35),
+              backgroundColor: LadybugColors.btnGradientMid1,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () {
               final String text = textController.text.trim();
@@ -344,7 +354,7 @@ class _EditorScreenState extends State<EditorScreen> {
                   ));
                 });
               }
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
             child: const Text('Add'),
           ),
@@ -364,24 +374,30 @@ class _EditorScreenState extends State<EditorScreen> {
   void _clearAll() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Clear All Markup?'),
-        content: const Text('This will remove all annotations on the image.'),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LadybugColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: LadybugColors.cardBorder),
+        ),
+        title: Text('Clear All Markup?', style: LadybugTypography.bodyBold.copyWith(fontSize: 18)),
+        content: Text('This will remove all annotations on the image.', style: LadybugTypography.caption.copyWith(fontSize: 14)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel', style: TextStyle(color: LadybugColors.textCaption)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD32F2F),
+              backgroundColor: LadybugColors.textError,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () {
               setState(() {
                 _markupItems.clear();
               });
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
             child: const Text('Clear All'),
           ),
@@ -403,7 +419,7 @@ class _EditorScreenState extends State<EditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Description cannot exceed 1000 words.'),
-          backgroundColor: Color(0xFFD32F2F),
+          backgroundColor: LadybugColors.textError,
         ),
       );
       return;
@@ -468,7 +484,7 @@ class _EditorScreenState extends State<EditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved to project!'),
-          backgroundColor: const Color(0xFF3D6B35),
+          backgroundColor: LadybugColors.btnGradientMid1,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -483,7 +499,7 @@ class _EditorScreenState extends State<EditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not save bug report. Please try again.'),
-          backgroundColor: Color(0xFFD32F2F),
+          backgroundColor: LadybugColors.textError,
         ),
       );
     } finally {
@@ -495,22 +511,28 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
-  Future<void> _discard() async {
+  void _discard() {
     if (_markupItems.isNotEmpty || _descriptionController.text.trim().isNotEmpty) {
       showDialog(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Discard Bug Note?'),
-          content: const Text('Are you sure you want to discard your changes?'),
+          backgroundColor: LadybugColors.cardBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: LadybugColors.cardBorder),
+          ),
+          title: Text('Discard Bug Note?', style: LadybugTypography.bodyBold.copyWith(fontSize: 18)),
+          content: Text('Are you sure you want to discard your changes?', style: LadybugTypography.caption.copyWith(fontSize: 14)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Keep Editing'),
+              child: const Text('Keep Editing', style: TextStyle(color: LadybugColors.textCaption)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD32F2F),
+                backgroundColor: LadybugColors.textError,
                 foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () {
                 debugPrint('[BugsDayCapture] User confirmed Discard bug note.');
@@ -543,14 +565,21 @@ class _EditorScreenState extends State<EditorScreen> {
         : const Size(1, 1);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7EE),
+      backgroundColor: LadybugColors.bgGradientStart,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF3D6B35),
+        backgroundColor: LadybugColors.bgGradientStart,
+        elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text(
-          'Capture Bug #${_sequenceNumber.toString().padLeft(2, '0')}',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        title: Row(
+          children: [
+            const LadybugIconWidget(size: 26.0, showGlow: false),
+            const SizedBox(width: 8),
+            Text(
+              'Capture Bug #${_sequenceNumber.toString().padLeft(2, '0')}',
+              style: LadybugTypography.titleMedium.copyWith(fontSize: 18),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -566,11 +595,11 @@ class _EditorScreenState extends State<EditorScreen> {
             Container(
               height: imagePreviewHeight,
               width: double.infinity,
-              color: const Color(0xFFFAF7EE),
+              color: const Color(0xFF121216),
               child: !_isImageLoaded || _rawImageBytes == null || _decodedUiImage == null
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF3D6B35),
+                        color: LadybugColors.btnGradientMid1,
                       ),
                     )
                   : _isCroppingMode
@@ -579,6 +608,8 @@ class _EditorScreenState extends State<EditorScreen> {
                           controller: _cropController,
                           onCropped: _onCropImage,
                           interactive: false,
+                          maskColor: Colors.black.withValues(alpha: 0.7),
+                          baseColor: const Color(0xFF121216),
                           onStatusChanged: (status) {
                             debugPrint('[BugsDayCapture] CropStatus changed: $status');
                             if (mounted) {
@@ -648,10 +679,10 @@ class _EditorScreenState extends State<EditorScreen> {
                         ),
             ),
 
-            // Markup Toolbar & Controls (Responsive)
+            // Markup Toolbar & Controls
             if (_isCroppingMode)
               Container(
-                color: Colors.white,
+                color: LadybugColors.cardBackground,
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -665,7 +696,7 @@ class _EditorScreenState extends State<EditorScreen> {
                         },
                         icon: const Icon(Icons.cancel, size: 18),
                         label: const Text('Cancel', style: TextStyle(fontSize: 12)),
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.grey.shade800),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -681,7 +712,7 @@ class _EditorScreenState extends State<EditorScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text('Crop area is not valid. Please adjust crop box and try again.'),
-                                  backgroundColor: Color(0xFFD32F2F),
+                                  backgroundColor: LadybugColors.textError,
                                 ),
                               );
                             }
@@ -690,7 +721,7 @@ class _EditorScreenState extends State<EditorScreen> {
                         icon: const Icon(Icons.check, size: 18),
                         label: const Text('Apply Crop', style: TextStyle(fontSize: 12)),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3D6B35),
+                          backgroundColor: LadybugColors.btnGradientMid1,
                           foregroundColor: Colors.white,
                         ),
                       ),
@@ -704,10 +735,11 @@ class _EditorScreenState extends State<EditorScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: LadybugColors.cardBackground,
                   borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: LadybugColors.cardBorder),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
+                    BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 2)),
                   ],
                 ),
                 child: SingleChildScrollView(
@@ -721,7 +753,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       _buildToolIconButton(Icons.text_fields, MarkupTool.text, 'Text'),
                       IconButton(
                         tooltip: 'Crop',
-                        icon: const Icon(Icons.crop, color: Color(0xFF2E312D)),
+                        icon: const Icon(Icons.crop, color: Colors.white),
                         onPressed: !_isImageLoaded
                             ? null
                             : () {
@@ -733,12 +765,12 @@ class _EditorScreenState extends State<EditorScreen> {
                       ),
                       IconButton(
                         tooltip: 'Undo',
-                        icon: const Icon(Icons.undo, color: Color(0xFF2E312D)),
+                        icon: const Icon(Icons.undo, color: Colors.white),
                         onPressed: _undo,
                       ),
                       IconButton(
                         tooltip: 'Clear All',
-                        icon: const Icon(Icons.delete_outline, color: Color(0xFFD32F2F)),
+                        icon: const Icon(Icons.delete_outline, color: LadybugColors.textError),
                         onPressed: _clearAll,
                       ),
                     ],
@@ -769,7 +801,7 @@ class _EditorScreenState extends State<EditorScreen> {
                             color: color,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF3D6B35) : Colors.grey.shade400,
+                              color: isSelected ? Colors.white : Colors.grey.shade700,
                               width: isSelected ? 3 : 1.5,
                             ),
                           ),
@@ -792,9 +824,9 @@ class _EditorScreenState extends State<EditorScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 2),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Thickness',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      style: LadybugTypography.caption.copyWith(fontWeight: FontWeight.bold),
                     ),
                     Expanded(
                       child: Slider(
@@ -802,7 +834,8 @@ class _EditorScreenState extends State<EditorScreen> {
                         min: 2.0,
                         max: 12.0,
                         divisions: 10,
-                        activeColor: const Color(0xFF3D6B35),
+                        activeColor: LadybugColors.btnGradientMid1,
+                        inactiveColor: Colors.grey.shade800,
                         onChanged: (val) {
                           setState(() {
                             _thickness = val;
@@ -812,44 +845,31 @@ class _EditorScreenState extends State<EditorScreen> {
                     ),
                     Text(
                       '${_thickness.toInt()} px',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                      style: LadybugTypography.caption,
                     ),
                   ],
                 ),
               ),
             ],
 
-            // Description Box & Save Action Area (Scrollable)
+            // Description Box & Save Action Area
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Describe the Issue',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF3D6B35),
-                      ),
+                    Text(
+                      'Describe the Issue (Hinglish / English)',
+                      style: LadybugTypography.bodyBold.copyWith(color: LadybugColors.textWarmCream),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _descriptionController,
                       maxLines: 4,
-                      decoration: InputDecoration(
-                        hintText: 'Write issue description here (Hindi, English, or Hinglish)...',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF3D6B35), width: 2),
-                        ),
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      decoration: const InputDecoration(
+                        hintText: 'Checkout page pe promo code apply karne par page freeze ho raha hai...',
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -862,42 +882,17 @@ class _EditorScreenState extends State<EditorScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: isCounterRed ? const Color(0xFFD32F2F) : Colors.grey.shade600,
+                          color: isCounterRed ? LadybugColors.textError : LadybugColors.textCaption,
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
 
                     // Save Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _isSaving ? null : _saveBug,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3D6B35),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                'Save to Project: ${widget.project.name}',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
+                    LadybugButton(
+                      text: 'Save to Project: ${widget.project.name}',
+                      isLoading: _isSaving,
+                      onPressed: _isSaving ? null : _saveBug,
                     ),
                     const SizedBox(height: 12),
 
@@ -905,12 +900,12 @@ class _EditorScreenState extends State<EditorScreen> {
                     Center(
                       child: GestureDetector(
                         onTap: _discard,
-                        child: const Text(
+                        child: Text(
                           'Cancel / Discard',
-                          style: TextStyle(
-                            color: Color(0xFF757575),
-                            fontWeight: FontWeight.w600,
+                          style: LadybugTypography.caption.copyWith(
+                            color: LadybugColors.textCaption,
                             decoration: TextDecoration.underline,
+                            decorationColor: LadybugColors.textCaption,
                           ),
                         ),
                       ),
@@ -932,7 +927,7 @@ class _EditorScreenState extends State<EditorScreen> {
       tooltip: label,
       icon: Icon(
         icon,
-        color: isSelected ? const Color(0xFF3D6B35) : Colors.grey.shade600,
+        color: isSelected ? LadybugColors.textError : Colors.white,
       ),
       onPressed: () {
         setState(() {

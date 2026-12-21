@@ -95,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                           style: LadybugTypography.caption.copyWith(fontSize: 14),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 72),
                         // Center Phone & Ladybug Target Graphic
                         const PhoneBugTargetGraphic(),
                       ],
@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: LadybugCard(
                   borderRadius: 24.0,
                   showRedTopBorder: true,
-                  padding: const EdgeInsets.all(20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 30),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
