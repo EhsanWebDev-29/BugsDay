@@ -11,7 +11,7 @@ class LadybugIconWidget extends StatelessWidget {
     super.key,
     this.size = 64.0,
     this.showGlow = true,
-    this.legColor = const Color(0xFF3D3D48),
+    this.legColor = const Color(0xFF15151A),
   });
 
   @override

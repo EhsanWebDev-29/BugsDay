@@ -4,49 +4,49 @@
     android:viewportWidth="100"
     android:viewportHeight="100">
 
-    <!-- 1. Legs (Dark Grey/Charcoal with distinct bent joints) -->
+    <!-- 1. Legs (Dark #15151A with distinct bent joints) -->
     <!-- Front Left Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M38,38 L25,27 L29,17 L32,18 L29,26 L40,36 Z" />
     <!-- Front Right Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M62,38 L75,27 L71,17 L68,18 L71,26 L60,36 Z" />
 
     <!-- Middle Left Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M24,52 L11,47 L10,61 L14,61 L15,50 L25,54 Z" />
     <!-- Middle Right Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M76,52 L89,47 L90,61 L86,61 L85,50 L75,54 Z" />
 
     <!-- Rear Left Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M29,70 L18,79 L25,90 L28,88 L22,80 L31,73 Z" />
     <!-- Rear Right Leg -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M71,70 L82,79 L75,90 L72,88 L78,80 L69,73 Z" />
 
     <!-- 2. Antennae & Small Round Tips -->
     <!-- Left Antenna -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M43,23 C39,18 35,16 31,14 L30,17 C33,18 36,20 40,24 Z" />
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M29.5,14.5 A3,3 0 1,1 29.49,14.5 Z" />
 
     <!-- Right Antenna -->
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M57,23 C61,18 65,16 69,14 L70,17 C67,18 64,20 60,24 Z" />
     <path
-        android:fillColor="#2D2D35"
+        android:fillColor="#15151A"
         android:pathData="M70.5,14.5 A3,3 0 1,1 70.49,14.5 Z" />
 
     <!-- 3. Head -->

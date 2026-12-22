@@ -13,6 +13,7 @@ import '../theme/ladybug_background.dart';
 import '../theme/ladybug_button.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_icon.dart';
 import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 import 'editor_screen.dart';
@@ -480,7 +481,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Main App Title with Ladybug Emoji / Vector
+                  // Main App Title with Custom Vector Ladybug Icon
                   Row(
                     children: [
                       Text(
@@ -488,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: LadybugTypography.titleLarge.copyWith(fontSize: 28),
                       ),
                       const SizedBox(width: 8),
-                      const Text('🐞', style: TextStyle(fontSize: 26)),
+                      const LadybugIconWidget(size: 28.0, showGlow: false),
                     ],
                   ),
                   const SizedBox(height: 20),
