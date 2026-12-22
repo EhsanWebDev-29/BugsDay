@@ -187,7 +187,8 @@ class OverlayService : Service() {
         val buttonView = FrameLayout(this).apply {
             val shape = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#3D6B35")) // Dark Green
+                setColor(Color.parseColor("#1A1A1F"))
+                setStroke((2 * resources.displayMetrics.density).toInt(), Color.parseColor("#E5392B"))
             }
             background = shape
             elevation = 12f
