@@ -198,8 +198,7 @@ class OverlayService : Service() {
 
         // Icon inside button
         val iconView = ImageView(this).apply {
-            setImageResource(android.R.drawable.ic_menu_camera)
-            setColorFilter(Color.WHITE)
+            setImageResource(R.drawable.ic_ladybug)
         }
         val iconParams = FrameLayout.LayoutParams(
             (30 * resources.displayMetrics.density).toInt(),
