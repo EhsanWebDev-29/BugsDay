@@ -182,28 +182,40 @@ class OverlayService : Service() {
             clipToPadding = false
         }
 
-        // 1. Floating Circular Button (56dp)
+        // 1. Floating Circular Button (56dp) with Soft Red Spotlight Glow
         val buttonSize = (56 * resources.displayMetrics.density).toInt()
+        val glowMargin = (22 * resources.displayMetrics.density).toInt()
+
         val buttonView = FrameLayout(this).apply {
-            val shape = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#1A1A1F"))
-                setStroke((2 * resources.displayMetrics.density).toInt(), Color.parseColor("#E5392B"))
-            }
-            background = shape
+            clipChildren = false
+            clipToPadding = false
             elevation = 12f
         }
 
-        val buttonParams = FrameLayout.LayoutParams(buttonSize, buttonSize)
+        val buttonParams = FrameLayout.LayoutParams(buttonSize, buttonSize).apply {
+            setMargins(glowMargin, glowMargin, glowMargin, glowMargin)
+        }
         buttonView.layoutParams = buttonParams
 
-        // Icon inside button
+        // Soft Red Spotlight Glow View (100dp) behind icon
+        val glowSize = (100 * resources.displayMetrics.density).toInt()
+        val glowView = ImageView(this).apply {
+            setImageResource(R.drawable.bg_ladybug_glow)
+            isClickable = false
+            isFocusable = false
+        }
+        val glowParams = FrameLayout.LayoutParams(glowSize, glowSize).apply {
+            gravity = Gravity.CENTER
+        }
+        buttonView.addView(glowView, glowParams)
+
+        // Icon inside button (50dp)
         val iconView = ImageView(this).apply {
             setImageResource(R.drawable.ic_ladybug)
         }
         val iconParams = FrameLayout.LayoutParams(
-            (30 * resources.displayMetrics.density).toInt(),
-            (30 * resources.displayMetrics.density).toInt()
+            (50 * resources.displayMetrics.density).toInt(),
+            (50 * resources.displayMetrics.density).toInt()
         ).apply {
             gravity = Gravity.CENTER
         }

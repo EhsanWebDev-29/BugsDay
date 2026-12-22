@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 class LadybugIconWidget extends StatelessWidget {
   final double size;
   final bool showGlow;
+  final Color legColor;
 
   const LadybugIconWidget({
     super.key,
     this.size = 64.0,
     this.showGlow = true,
+    this.legColor = const Color(0xFF3D3D48),
   });
 
   @override
@@ -31,39 +33,72 @@ class LadybugIconWidget extends StatelessWidget {
           : null,
       child: CustomPaint(
         size: Size(size, size),
-        painter: _LadybugVectorPainter(),
+        painter: _LadybugVectorPainter(legColor: legColor),
       ),
     );
   }
 }
 
 class _LadybugVectorPainter extends CustomPainter {
+  final Color legColor;
+
+  _LadybugVectorPainter({required this.legColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final double cx = size.width / 2;
     final double cy = size.height / 2;
     final double radius = size.width * 0.42;
 
-    // 1. Black Legs / Legs Shadow
+    // 1. Leg Paths with Visible Bent Knee Joints (3 on each side)
     final Paint legPaint = Paint()
-      ..color = const Color(0xFF15151A)
+      ..color = legColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.05
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = size.width * 0.045
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-    final double legLength = radius * 0.45;
-    for (int i = -1; i <= 1; i++) {
-      final double angleLeft = math.pi + (i * 0.4);
-      final double angleRight = 0.0 - (i * 0.4);
+    // Front Left Leg
+    final Path frontLeft = Path()
+      ..moveTo(cx - radius * 0.45, cy - radius * 0.25)
+      ..lineTo(cx - radius * 0.95, cy - radius * 0.52)
+      ..lineTo(cx - radius * 0.82, cy - radius * 0.85);
+    canvas.drawPath(frontLeft, legPaint);
 
-      final Offset startLeft = Offset(cx - radius * 0.7, cy + (i * radius * 0.4));
-      final Offset endLeft = startLeft + Offset(math.cos(angleLeft) * legLength, math.sin(angleLeft) * legLength);
-      canvas.drawLine(startLeft, endLeft, legPaint);
+    // Front Right Leg
+    final Path frontRight = Path()
+      ..moveTo(cx + radius * 0.45, cy - radius * 0.25)
+      ..lineTo(cx + radius * 0.95, cy - radius * 0.52)
+      ..lineTo(cx + radius * 0.82, cy - radius * 0.85);
+    canvas.drawPath(frontRight, legPaint);
 
-      final Offset startRight = Offset(cx + radius * 0.7, cy + (i * radius * 0.4));
-      final Offset endRight = startRight + Offset(math.cos(angleRight) * legLength, math.sin(angleRight) * legLength);
-      canvas.drawLine(startRight, endRight, legPaint);
-    }
+    // Middle Left Leg
+    final Path midLeft = Path()
+      ..moveTo(cx - radius * 0.55, cy + radius * 0.1)
+      ..lineTo(cx - radius * 1.05, cy - radius * 0.05)
+      ..lineTo(cx - radius * 1.05, cy + radius * 0.35);
+    canvas.drawPath(midLeft, legPaint);
+
+    // Middle Right Leg
+    final Path midRight = Path()
+      ..moveTo(cx + radius * 0.55, cy + radius * 0.1)
+      ..lineTo(cx + radius * 1.05, cy - radius * 0.05)
+      ..lineTo(cx + radius * 1.05, cy + radius * 0.35);
+    canvas.drawPath(midRight, legPaint);
+
+    // Rear Left Leg
+    final Path rearLeft = Path()
+      ..moveTo(cx - radius * 0.5, cy + radius * 0.45)
+      ..lineTo(cx - radius * 0.95, cy + radius * 0.65)
+      ..lineTo(cx - radius * 0.72, cy + radius * 0.95);
+    canvas.drawPath(rearLeft, legPaint);
+
+    // Rear Right Leg
+    final Path rearRight = Path()
+      ..moveTo(cx + radius * 0.5, cy + radius * 0.45)
+      ..lineTo(cx + radius * 0.95, cy + radius * 0.65)
+      ..lineTo(cx + radius * 0.72, cy + radius * 0.95);
+    canvas.drawPath(rearRight, legPaint);
 
     // 2. Black Head
     final Paint headPaint = Paint()..color = const Color(0xFF15151A);
@@ -155,5 +190,7 @@ class _LadybugVectorPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LadybugVectorPainter oldDelegate) {
+    return oldDelegate.legColor != legColor;
+  }
 }
