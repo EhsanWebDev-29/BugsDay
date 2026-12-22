@@ -39,6 +39,7 @@ class LadybugIconWidget extends StatelessWidget {
   }
 }
 
+/// Keep these two in sync: _LadybugVectorPainter in ladybug_icon.dart and ic_ladybug.xml
 class _LadybugVectorPainter extends CustomPainter {
   final Color legColor;
 

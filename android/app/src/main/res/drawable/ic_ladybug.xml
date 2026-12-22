@@ -1,107 +1,130 @@
+<!-- Keep these two in sync: ic_ladybug.xml and _LadybugVectorPainter in ladybug_icon.dart -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="100dp"
     android:height="100dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
 
-    <!-- 1. Legs (Dark #15151A with distinct bent joints) -->
+    <!-- 1. Legs (6 paths: 3 Left, 3 Right - exact same 100-unit coordinates as _LadybugVectorPainter) -->
     <!-- Front Left Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M38,38 L25,27 L29,17 L32,18 L29,26 L40,36 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 31.1,39.5 L 10.1,28.2 L 15.6,14.3" />
+
     <!-- Front Right Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M62,38 L75,27 L71,17 L68,18 L71,26 L60,36 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 68.9,39.5 L 89.9,28.2 L 84.4,14.3" />
 
     <!-- Middle Left Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M24,52 L11,47 L10,61 L14,61 L15,50 L25,54 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 26.9,54.2 L 5.9,47.9 L 5.9,64.7" />
+
     <!-- Middle Right Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M76,52 L89,47 L90,61 L86,61 L85,50 L75,54 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 73.1,54.2 L 94.1,47.9 L 94.1,64.7" />
 
     <!-- Rear Left Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M29,70 L18,79 L25,90 L28,88 L22,80 L31,73 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 29.0,68.9 L 10.1,77.3 L 19.8,89.9" />
+
     <!-- Rear Right Leg -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M71,70 L82,79 L75,90 L72,88 L78,80 L69,73 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 71.0,68.9 L 89.9,77.3 L 80.2,89.9" />
 
-    <!-- 2. Antennae & Small Round Tips -->
-    <!-- Left Antenna -->
+    <!-- 2. Black Head -->
     <path
         android:fillColor="#15151A"
-        android:pathData="M43,23 C39,18 35,16 31,14 L30,17 C33,18 36,20 40,24 Z" />
-    <path
-        android:fillColor="#15151A"
-        android:pathData="M29.5,14.5 A3,3 0 1,1 29.49,14.5 Z" />
+        android:pathData="M 34,22.7 C 34,9.7 42,4.7 50,4.7 C 58,4.7 66,9.7 66,22.7 Z" />
 
-    <!-- Right Antenna -->
+    <!-- Antennae Lines & Tips -->
+    <path
+        android:strokeColor="#15151A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M 47.5,19.5 L 37.0,13.9" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M57,23 C61,18 65,16 69,14 L70,17 C67,18 64,20 60,24 Z" />
-    <path
-        android:fillColor="#15151A"
-        android:pathData="M70.5,14.5 A3,3 0 1,1 70.49,14.5 Z" />
+        android:pathData="M 37.0,13.9 A 3,3 0 1,1 36.99,13.9 Z" />
 
-    <!-- 3. Head -->
+    <path
+        android:strokeColor="#15151A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M 52.5,19.5 L 63.0,13.9" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M33,38 C33,25 41,20 50,20 C59,20 67,25 67,38 Z" />
+        android:pathData="M 63.0,13.9 A 3,3 0 1,1 62.99,13.9 Z" />
 
-    <!-- White Eye Highlights -->
+    <!-- White Eye Dots -->
     <path
         android:fillColor="#FFF8EA"
-        android:pathData="M40,28 A3.5,3.5 0 1,1 39.99,28 Z" />
+        android:pathData="M 43.3,16.4 A 1.47,1.47 0 1,1 43.29,16.4 Z" />
     <path
         android:fillColor="#FFF8EA"
-        android:pathData="M60,28 A3.5,3.5 0 1,1 59.99,28 Z" />
+        android:pathData="M 56.7,16.4 A 1.47,1.47 0 1,1 56.69,16.4 Z" />
 
-    <!-- 4. Red Wing Shell -->
+    <!-- 3. Red Wing Shell -->
     <path
         android:fillColor="#E5392B"
-        android:pathData="M50,29 C68,29 80,42 80,59 C80,76 67,89 50,89 C33,89 20,76 20,59 C20,42 32,29 50,29 Z" />
+        android:pathData="M 50,18.5 C 69.7,18.5 85.7,34.5 85.7,54.2 C 85.7,73.9 69.7,89.9 50,89.9 C 30.3,89.9 14.3,73.9 14.3,54.2 C 14.3,34.5 30.3,18.5 50,18.5 Z" />
 
-    <!-- Top Black Triangular Collar & Split Line -->
+    <!-- Center Split Line -->
     <path
-        android:fillColor="#15151A"
-        android:pathData="M39,29 L50,42 L61,29 Z" />
+        android:strokeColor="#15151A"
+        android:strokeWidth="4.5"
+        android:pathData="M 50,22.7 L 50,94.1" />
 
-    <path
-        android:fillColor="#15151A"
-        android:pathData="M48.5,29 H51.5 V89 H48.5 Z" />
-
-    <!-- 5. Black Spots (3 Left, 3 Right) -->
+    <!-- 4. Black Spots (3 Left, 3 Right) -->
     <!-- Left Wing Spots -->
     <path
         android:fillColor="#15151A"
-        android:pathData="M37,47 A5.5,5.5 0 1,1 36.99,47 Z" />
+        android:pathData="M 32.4,43.7 A 6.72,6.72 0 1,1 32.39,43.7 Z" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M31,61 A6,6 0 1,1 30.99,61 Z" />
+        android:pathData="M 28.2,62.6 A 6.72,6.72 0 1,1 28.19,62.6 Z" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M40,75 A5.5,5.5 0 1,1 39.99,75 Z" />
+        android:pathData="M 40.8,77.3 A 5.71,5.71 0 1,1 40.79,77.3 Z" />
 
     <!-- Right Wing Spots -->
     <path
         android:fillColor="#15151A"
-        android:pathData="M63,47 A5.5,5.5 0 1,1 62.99,47 Z" />
+        android:pathData="M 67.6,43.7 A 6.72,6.72 0 1,1 67.59,43.7 Z" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M69,61 A6,6 0 1,1 68.99,61 Z" />
+        android:pathData="M 71.8,62.6 A 6.72,6.72 0 1,1 71.79,62.6 Z" />
     <path
         android:fillColor="#15151A"
-        android:pathData="M60,75 A5.5,5.5 0 1,1 59.99,75 Z" />
+        android:pathData="M 59.2,77.3 A 5.71,5.71 0 1,1 59.19,77.3 Z" />
 
-    <!-- 6. Soft White Shell Reflection Highlight -->
+    <!-- 5. Soft White Shell Reflection Highlight Arc -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M31,37 C39,32 47,32 55,35 C44,38 35,44 31,37 Z" />
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.36"
+        android:strokeLineCap="round"
+        android:pathData="M 26.5,41.2 A 31.5,31.5 0 0,1 62.6,28.6" />
 
 </vector>
