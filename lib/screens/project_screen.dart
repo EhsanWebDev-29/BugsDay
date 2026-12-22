@@ -14,6 +14,7 @@ import '../theme/ladybug_background.dart';
 import '../theme/ladybug_button.dart';
 import '../theme/ladybug_card.dart';
 import '../theme/ladybug_colors.dart';
+import '../theme/ladybug_icon.dart';
 import '../theme/ladybug_snackbar.dart';
 import '../theme/ladybug_typography.dart';
 
@@ -375,13 +376,20 @@ class _ProjectScreenState extends State<ProjectScreen> {
                                     color: LadybugColors.statusActiveText.withValues(alpha: 0.5),
                                   ),
                                 ),
-                                child: Text(
-                                  '🐞 ${_project.bugCount} Bugs Captured',
-                                  style: const TextStyle(
-                                    color: LadybugColors.statusActiveText,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const LadybugIconWidget(size: 16.0, showGlow: false),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${_project.bugCount} Bugs Captured',
+                                      style: const TextStyle(
+                                        color: LadybugColors.statusActiveText,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -168,7 +167,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const GoogleLogoWidget(size: 20),
+                                      Image.asset(
+                                        'assets/images/Google_G.png',
+                                        height: 20,
+                                        width: 20,
+                                      ),
                                       const SizedBox(width: 12),
                                       const Text(
                                         'Sign in with Google',
@@ -234,72 +237,6 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-}
-
-/// Official 4-Color Google "G" Vector Logo Widget
-class GoogleLogoWidget extends StatelessWidget {
-  final double size;
-  const GoogleLogoWidget({super.key, this.size = 20.0});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        size: Size(size, size),
-        painter: _GoogleLogoPainter(),
-      ),
-    );
-  }
-}
-
-class _GoogleLogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double h = size.height;
-    final double cx = w / 2;
-    final double cy = h / 2;
-    final double radius = w * 0.42;
-    final double thickness = w * 0.22;
-
-    final Rect outerRect = Rect.fromCircle(center: Offset(cx, cy), radius: radius);
-
-    final Paint strokePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = thickness
-      ..strokeCap = StrokeCap.butt;
-
-    // 1. Red Segment (Top Arc)
-    strokePaint.color = const Color(0xFFEA4335);
-    canvas.drawArc(outerRect, -math.pi * 0.75, math.pi * 0.52, false, strokePaint);
-
-    // 2. Yellow Segment (Left Arc)
-    strokePaint.color = const Color(0xFFFBBC05);
-    canvas.drawArc(outerRect, math.pi * 0.75, math.pi * 0.5, false, strokePaint);
-
-    // 3. Green Segment (Bottom Arc)
-    strokePaint.color = const Color(0xFF34A853);
-    canvas.drawArc(outerRect, math.pi * 0.25, math.pi * 0.5, false, strokePaint);
-
-    // 4. Blue Segment (Right Arc)
-    strokePaint.color = const Color(0xFF4285F4);
-    canvas.drawArc(outerRect, -math.pi * 0.23, math.pi * 0.48, false, strokePaint);
-
-    // Horizontal Bar of the 'G'
-    final Paint barPaint = Paint()
-      ..color = const Color(0xFF4285F4)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawRect(
-      Rect.fromLTRB(cx, cy - thickness * 0.5, cx + radius + (thickness * 0.5), cy + thickness * 0.5),
-      barPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Phone & Bug Target Marker Graphic Widget

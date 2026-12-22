@@ -489,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: LadybugTypography.titleLarge.copyWith(fontSize: 28),
                       ),
                       const SizedBox(width: 8),
-                      const LadybugIconWidget(size: 28.0, showGlow: false),
+                      const LadybugIconWidget(size: 28.0, showGlow: true),
                     ],
                   ),
                   const SizedBox(height: 20),
