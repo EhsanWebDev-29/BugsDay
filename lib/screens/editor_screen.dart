@@ -108,6 +108,47 @@ int countWords(String text) {
   return tokens.where((token) => validWordPattern.hasMatch(token)).length;
 }
 
+/// Validates and clamps a crop rectangle to ensure it is always strictly within the image boundary,
+/// resetting invalid or empty rectangles (or Rects with NaN/Infinity) to a safe 90% centered crop rect.
+Rect clampAndValidateCropRect(Rect? cropRect, Rect imageRect) {
+  if (imageRect.width <= 0 || imageRect.height <= 0 || imageRect.left.isNaN || imageRect.top.isNaN) {
+    return Rect.zero;
+  }
+
+  final double insetX = imageRect.width * 0.05;
+  final double insetY = imageRect.height * 0.05;
+  final Rect defaultRect = Rect.fromLTRB(
+    imageRect.left + insetX,
+    imageRect.top + insetY,
+    imageRect.right - insetX,
+    imageRect.bottom - insetY,
+  );
+
+  if (cropRect == null ||
+      cropRect.width <= 0 ||
+      cropRect.height <= 0 ||
+      cropRect.left.isNaN ||
+      cropRect.top.isNaN ||
+      cropRect.right.isNaN ||
+      cropRect.bottom.isNaN ||
+      cropRect.left.isInfinite ||
+      cropRect.top.isInfinite) {
+    return defaultRect;
+  }
+
+  final double clampedLeft = cropRect.left.clamp(imageRect.left, imageRect.right - 10.0);
+  final double clampedTop = cropRect.top.clamp(imageRect.top, imageRect.bottom - 10.0);
+  final double clampedRight = cropRect.right.clamp(clampedLeft + 10.0, imageRect.right);
+  final double clampedBottom = cropRect.bottom.clamp(clampedTop + 10.0, imageRect.bottom);
+
+  final Rect clamped = Rect.fromLTRB(clampedLeft, clampedTop, clampedRight, clampedBottom);
+  if (clamped.width <= 0 || clamped.height <= 0) {
+    return defaultRect;
+  }
+
+  return clamped;
+}
+
 /// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
@@ -642,14 +683,7 @@ class _EditorScreenState extends State<EditorScreen> {
                           },
                           initialRectBuilder: (viewportRect, imageRect) {
                             debugPrint('[BugsDayCapture] Crop initialRectBuilder viewport: ${viewportRect.width}x${viewportRect.height}, imageRect: ${imageRect.width}x${imageRect.height}');
-                            final double insetX = imageRect.width * 0.05;
-                            final double insetY = imageRect.height * 0.05;
-                            final Rect initialRect = Rect.fromLTRB(
-                              imageRect.left + insetX,
-                              imageRect.top + insetY,
-                              imageRect.right - insetX,
-                              imageRect.bottom - insetY,
-                            );
+                            final Rect initialRect = clampAndValidateCropRect(null, imageRect);
                             debugPrint('[BugsDayCapture] Calculated 90% Crop Rect: $initialRect');
                             return initialRect;
                           },
