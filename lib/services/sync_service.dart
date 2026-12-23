@@ -67,64 +67,18 @@ class SyncService {
       return;
     }
 
-    debugPrint('[BugsDayCapture] Found ${unsyncedBugs.length} unsynced bugs. Starting sync...');
+    final Stopwatch syncStopwatch = Stopwatch()..start();
+    debugPrint('[BugsDayCapture] Found ${unsyncedBugs.length} unsynced bugs. Starting parallel sync (limit 3)...');
 
-    for (var bugMap in unsyncedBugs) {
-      final bugId = bugMap['id'] as String;
-      final projectId = bugMap['projectId'] as String;
-      final localImagePath = bugMap['localImagePath'] as String;
-      final description = bugMap['description'] as String;
-      final seq = bugMap['seq'] as int;
-      final imageFile = File(localImagePath);
-
-      if (!await imageFile.exists()) {
-        debugPrint('[BugsDayCapture] Local image file does not exist: $localImagePath');
-        continue;
-      }
-
-      // 1. Upload image to Cloudinary
-      final uploadResult = await CloudinaryService.uploadImage(
-        imageFile: imageFile,
-        uid: ownerUid,
-        projectId: projectId,
-      );
-
-      if (uploadResult != null) {
-        // 2. Write document to Firestore: projects/{projectId}/bugs/{bugId}
-        try {
-          await _firestore
-              .collection('projects')
-              .doc(projectId)
-              .collection('bugs')
-              .doc(bugId)
-              .set({
-            'seq': seq,
-            'description': description,
-            'imageUrl': uploadResult.secureUrl,
-            'cloudinaryPublicId': uploadResult.publicId,
-            'createdAt': FieldValue.serverTimestamp(),
-          });
-
-          // 3. Update local SQLite DB row to 'synced'
-          await db.update(
-            'bugs',
-            {
-              'syncStatus': 'synced',
-              'cloudinaryUrl': uploadResult.secureUrl,
-              'cloudinaryPublicId': uploadResult.publicId,
-            },
-            where: 'id = ?',
-            whereArgs: [bugId],
-          );
-
-          debugPrint('[BugsDayCapture] Bug $bugId synced successfully to Cloudinary & Firestore!');
-        } catch (e) {
-          debugPrint('[BugsDayCapture] Firestore write failed for bug $bugId: $e');
-        }
-      } else {
-        debugPrint('[BugsDayCapture] Cloudinary upload failed for bug $bugId. Will retry in background.');
-      }
+    // Process bugs in parallel batches of 3
+    const int concurrencyLimit = 3;
+    for (int i = 0; i < unsyncedBugs.length; i += concurrencyLimit) {
+      final batch = unsyncedBugs.skip(i).take(concurrencyLimit);
+      await Future.wait(batch.map((bugMap) => _syncSingleBug(bugMap, ownerUid, db)));
     }
+
+    syncStopwatch.stop();
+    debugPrint('[PERF] Sync total took ${syncStopwatch.elapsedMilliseconds} ms for ${unsyncedBugs.length} bugs');
 
     // Update project sync status locally
     final List<Map<String, dynamic>> remainingUnsynced = await db.query(
@@ -141,6 +95,65 @@ class SyncService {
           await dbService.updateProjectStatus(proj.id, 'Stopped');
         }
       }
+    }
+  }
+
+  /// Sync a single bug item
+  static Future<void> _syncSingleBug(
+    Map<String, dynamic> bugMap,
+    String ownerUid,
+    dynamic db,
+  ) async {
+    final bugId = bugMap['id'] as String;
+    final projectId = bugMap['projectId'] as String;
+    final localImagePath = bugMap['localImagePath'] as String;
+    final description = bugMap['description'] as String;
+    final seq = bugMap['seq'] as int;
+    final imageFile = File(localImagePath);
+
+    if (!await imageFile.exists()) {
+      debugPrint('[BugsDayCapture] Local image file does not exist: $localImagePath');
+      return;
+    }
+
+    try {
+      final uploadResult = await CloudinaryService.uploadImage(
+        imageFile: imageFile,
+        uid: ownerUid,
+        projectId: projectId,
+      );
+
+      if (uploadResult != null) {
+        await _firestore
+            .collection('projects')
+            .doc(projectId)
+            .collection('bugs')
+            .doc(bugId)
+            .set({
+          'seq': seq,
+          'description': description,
+          'imageUrl': uploadResult.secureUrl,
+          'cloudinaryPublicId': uploadResult.publicId,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        await db.update(
+          'bugs',
+          {
+            'syncStatus': 'synced',
+            'cloudinaryUrl': uploadResult.secureUrl,
+            'cloudinaryPublicId': uploadResult.publicId,
+          },
+          where: 'id = ?',
+          whereArgs: [bugId],
+        );
+
+        debugPrint('[BugsDayCapture] Bug $bugId synced successfully!');
+      } else {
+        debugPrint('[BugsDayCapture] Cloudinary upload failed for bug $bugId.');
+      }
+    } catch (e) {
+      debugPrint('[BugsDayCapture] Error syncing bug $bugId: $e');
     }
   }
 }
