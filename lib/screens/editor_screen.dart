@@ -406,6 +406,7 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 
   Future<void> _saveBug() async {
+    final Stopwatch saveStopwatch = Stopwatch()..start();
     final String desc = _descriptionController.text.trim();
     if (desc.isEmpty) {
       LadybugSnackBar.show(
@@ -479,8 +480,11 @@ class _EditorScreenState extends State<EditorScreen> {
       // Update badge count in floating overlay
       await NativeOverlayService.updateBadgeCount(widget.project.bugCount + 1);
 
-      if (!mounted) return;
+      saveStopwatch.stop();
+      debugPrint('[PERF] Save tap to pop took ${saveStopwatch.elapsedMilliseconds} ms');
       debugPrint('[BugsDayCapture] Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved successfully.');
+
+      if (!mounted) return;
       LadybugSnackBar.show(
         context,
         message: 'Bug #${_sequenceNumber.toString().padLeft(2, '0')} saved to project!',
@@ -488,9 +492,6 @@ class _EditorScreenState extends State<EditorScreen> {
         duration: const Duration(seconds: 2),
       );
 
-      await Future.delayed(const Duration(seconds: 2));
-
-      if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e, stack) {
       debugPrint('[BugsDayCapture] Failed to save bug: $e\n$stack');
