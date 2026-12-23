@@ -90,13 +90,27 @@ Rect calculateRenderedImageRect(Size containerSize, Size imageSize) {
   return Rect.fromLTWH(offsetX, offsetY, renderedW, renderedH);
 }
 
-/// Background isolate function to encode PNG bytes to 80% JPEG
-Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
-  final img.Image? decoded = img.decodeImage(pngBytes);
+/// Payload for offloading JPEG encoding and disk writing to a background isolate
+class _SaveAndEncodePayload {
+  final Uint8List pngBytes;
+  final String filePath;
+
+  _SaveAndEncodePayload({
+    required this.pngBytes,
+    required this.filePath,
+  });
+}
+
+/// Background isolate function to encode PNG bytes to 80% JPEG and write directly to disk
+Future<bool> _saveAndEncodeIsolate(_SaveAndEncodePayload payload) async {
+  final img.Image? decoded = img.decodeImage(payload.pngBytes);
   if (decoded == null) {
     throw Exception('Failed to decode flattened PNG image in isolate');
   }
-  return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+  final Uint8List jpegBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+  final File file = File(payload.filePath);
+  await file.writeAsBytes(jpegBytes);
+  return true;
 }
 
 /// Utility function to count valid word tokens in a string, ignoring punctuation-only tokens
@@ -525,15 +539,15 @@ class _EditorScreenState extends State<EditorScreen> {
       final ByteData? byteData = await finalImage.toByteData(format: ui.ImageByteFormat.png);
       final Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      // 3. Compress to JPEG 80% using background isolate for smooth 60fps UI
-      final Uint8List jpegBytes = await compute(_encodeJpgIsolate, pngBytes);
-
-      // Save to app internal documents directory
+      // 3. Offload JPEG 80% encoding and disk writing to background isolate
       final Directory appDocDir = await getApplicationDocumentsDirectory();
       final Directory bugsDir = Directory('${appDocDir.path}/bugs')..createSync(recursive: true);
       final String savedImagePath = '${bugsDir.path}/bug_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final File savedFile = File(savedImagePath);
-      await savedFile.writeAsBytes(jpegBytes);
+
+      await compute(
+        _saveAndEncodeIsolate,
+        _SaveAndEncodePayload(pngBytes: pngBytes, filePath: savedImagePath),
+      );
 
       // Save bug record in SQLite
       await _dbService.saveBug(widget.project, {
