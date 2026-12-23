@@ -234,6 +234,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               onPressed: _isDeleting
                   ? null
                   : () async {
+                      final Stopwatch deleteStopwatch = Stopwatch()..start();
                       final NavigatorState dialogNavigator = Navigator.of(dialogContext);
                       final NavigatorState navigator = Navigator.of(context);
                       final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -242,22 +243,15 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         _isDeleting = true;
                       });
 
-                      debugPrint('[BugsDayCapture] Initiating Cloud Function deleteProject for project ${_project.id}');
+                      debugPrint('[BugsDayCapture] Initiating optimistic delete for project ${_project.id}');
 
-                      try {
-                        final HttpsCallable callable = FirebaseFunctions.instanceFor(region: 'asia-south1')
-                            .httpsCallable('deleteProject');
+                      // 1. Optimistically delete local project in SQLite
+                      await _dbService.deleteProjectLocally(_project.id);
+                      deleteStopwatch.stop();
+                      debugPrint('[PERF] Delete tap to UI update took ${deleteStopwatch.elapsedMilliseconds} ms');
 
-                        final HttpsCallableResult response = await callable.call({
-                          'projectId': _project.id,
-                        });
-
-                        debugPrint('[BugsDayCapture] Cloud Function deleteProject response: ${response.data}');
-
-                        await _dbService.deleteProjectLocally(_project.id);
-                        debugPrint('[BugsDayCapture] Local project ${_project.id} deleted.');
-
-                        if (!mounted) return;
+                      // 2. Instantly close dialog & return to Home
+                      if (mounted) {
                         dialogNavigator.pop();
                         navigator.pop(true);
                         messenger.showSnackBar(
@@ -266,21 +260,23 @@ class _ProjectScreenState extends State<ProjectScreen> {
                             type: SnackBarType.success,
                           ),
                         );
-                      } catch (e, stack) {
-                        debugPrint('[BugsDayCapture] Raw error calling deleteProject Cloud Function: $e\n$stack');
+                      }
 
-                        if (!mounted) return;
-                        setDialogState(() {
-                          _isDeleting = false;
+                      // 3. Background Cloud Function deletion
+                      final Stopwatch cloudStopwatch = Stopwatch()..start();
+                      try {
+                        final HttpsCallable callable = FirebaseFunctions.instanceFor(region: 'asia-south1')
+                            .httpsCallable('deleteProject');
+
+                        final HttpsCallableResult response = await callable.call({
+                          'projectId': _project.id,
                         });
-                        dialogNavigator.pop();
-                        messenger.showSnackBar(
-                          LadybugSnackBar.build(
-                            message: 'Could not delete project from cloud. Please try again.',
-                            type: SnackBarType.error,
-                            duration: const Duration(seconds: 4),
-                          ),
-                        );
+                        cloudStopwatch.stop();
+                        debugPrint('[PERF] Cloud Function response took ${cloudStopwatch.elapsedMilliseconds} ms');
+                        debugPrint('[BugsDayCapture] Cloud Function deleteProject response: ${response.data}');
+                      } catch (e, stack) {
+                        cloudStopwatch.stop();
+                        debugPrint('[PERF] Cloud Function failed in ${cloudStopwatch.elapsedMilliseconds} ms: $e\n$stack');
                       }
                     },
               child: _isDeleting
