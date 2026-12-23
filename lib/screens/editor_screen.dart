@@ -99,15 +99,6 @@ Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
 }
 
-/// Utility function to count valid word tokens in a string, ignoring punctuation-only tokens
-int countWords(String text) {
-  final String trimmed = text.trim();
-  if (trimmed.isEmpty) return 0;
-  final List<String> tokens = trimmed.split(RegExp(r'\s+'));
-  final RegExp validWordPattern = RegExp(r'[\p{L}\p{N}]', unicode: true);
-  return tokens.where((token) => validWordPattern.hasMatch(token)).length;
-}
-
 /// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
@@ -165,7 +156,8 @@ class _EditorScreenState extends State<EditorScreen> {
     _loadSequenceNumber();
 
     _descriptionController.addListener(() {
-      final int words = countWords(_descriptionController.text);
+      final String text = _descriptionController.text.trim();
+      final int words = text.isEmpty ? 0 : text.split(RegExp(r'\s+')).length;
       setState(() {
         _wordCount = words;
       });
@@ -193,7 +185,7 @@ class _EditorScreenState extends State<EditorScreen> {
       final Uint8List bytes = await _currentImageFile!.readAsBytes();
 
       // Instantiate codec on main isolate (delegates asynchronously to C++ engine decoder)
-      // Downscale preview for display to save GPU/RAM memory without freezing UI
+      // Downscale preview ONLY for display rendering to save GPU/RAM memory without freezing UI
       final double devicePixelRatio = mediaQuery.devicePixelRatio;
       final int targetPreviewWidth = (mediaQuery.size.width * devicePixelRatio).clamp(360.0, 1080.0).round();
       final ui.Codec codec = await ui.instantiateImageCodec(
