@@ -99,6 +99,15 @@ Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
 }
 
+/// Utility function to count valid word tokens in a string, ignoring punctuation-only tokens
+int countWords(String text) {
+  final String trimmed = text.trim();
+  if (trimmed.isEmpty) return 0;
+  final List<String> tokens = trimmed.split(RegExp(r'\s+'));
+  final RegExp validWordPattern = RegExp(r'[\p{L}\p{N}]', unicode: true);
+  return tokens.where((token) => validWordPattern.hasMatch(token)).length;
+}
+
 /// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
@@ -156,8 +165,7 @@ class _EditorScreenState extends State<EditorScreen> {
     _loadSequenceNumber();
 
     _descriptionController.addListener(() {
-      final String text = _descriptionController.text.trim();
-      final int words = text.isEmpty ? 0 : text.split(RegExp(r'\s+')).length;
+      final int words = countWords(_descriptionController.text);
       setState(() {
         _wordCount = words;
       });
