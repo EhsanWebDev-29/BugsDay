@@ -301,6 +301,11 @@ class OverlayService : Service() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        snapToEdge()
+    }
+
     private fun snapToEdge() {
         val lp = layoutParams ?: return
         val displayMetrics = resources.displayMetrics
