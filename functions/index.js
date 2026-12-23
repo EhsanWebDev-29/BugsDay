@@ -60,55 +60,52 @@ exports.deleteProject = onCall(
       throw new HttpsError("permission-denied", "You do not have permission to delete this project.");
     }
 
-    // 4. Cloudinary resources delete
+    // 4 & 5. Parallel Deletion: Cloudinary Media Cleanup + Firestore Recursive Delete
     const prefix = `bugsday/${uid}/${projectId}/`;
     const folder = `bugsday/${uid}/${projectId}`;
-    console.log(`[deleteProject] Cloudinary prefix to delete: '${prefix}'`);
-    console.log(`[deleteProject] Cloudinary folder to delete: '${folder}'`);
+    console.log(`[deleteProject] Executing parallel Cloudinary & Firestore deletion for project '${projectId}'...`);
 
-    try {
-      cloudinary.config({
-        cloud_name: CLOUD_NAME,
-        api_key: CLOUDINARY_API_KEY.value(),
-        api_secret: CLOUDINARY_API_SECRET.value(),
-      });
-
-      console.log(`[deleteProject] Executing delete_resources_by_prefix('${prefix}')...`);
-      const deleteRes = await cloudinary.api.delete_resources_by_prefix(prefix, {
-        resource_type: "image",
-        type: "upload",
-        invalidate: true,
-      });
-
-      console.log("[deleteProject] Cloudinary delete_resources_by_prefix FULL RESPONSE:", JSON.stringify(deleteRes));
-
-      const deletedKeys = Object.keys(deleteRes.deleted || {});
-      console.log(`[deleteProject] Cloudinary deleted resources count: ${deletedKeys.length}, keys:`, JSON.stringify(deletedKeys));
-
-      // Attempt folder deletion
+    const cloudinaryTask = (async () => {
       try {
-        const folderRes = await cloudinary.api.delete_folder(folder);
-        console.log("[deleteProject] Cloudinary delete_folder RESPONSE:", JSON.stringify(folderRes));
-      } catch (folderErr) {
-        console.warn("[deleteProject] Cloudinary delete_folder warning (non-fatal):", folderErr.message || folderErr);
+        cloudinary.config({
+          cloud_name: CLOUD_NAME,
+          api_key: CLOUDINARY_API_KEY.value(),
+          api_secret: CLOUDINARY_API_SECRET.value(),
+        });
+
+        console.log(`[deleteProject] Executing delete_resources_by_prefix('${prefix}')...`);
+        const deleteRes = await cloudinary.api.delete_resources_by_prefix(prefix, {
+          resource_type: "image",
+          type: "upload",
+          invalidate: true,
+        });
+
+        const deletedKeys = Object.keys(deleteRes.deleted || {});
+        console.log(`[deleteProject] Cloudinary deleted ${deletedKeys.length} items for prefix '${prefix}'`);
+
+        try {
+          await cloudinary.api.delete_folder(folder);
+        } catch (folderErr) {
+          console.warn("[deleteProject] Cloudinary delete_folder warning:", folderErr.message || folderErr);
+        }
+      } catch (cErr) {
+        console.error("[deleteProject] Cloudinary deletion error details:", cErr);
       }
+    })();
 
-    } catch (cErr) {
-      console.error("[deleteProject] Cloudinary deletion error details:", cErr);
-      throw new HttpsError("internal", "Cloudinary image cleanup failed. Please try again.");
-    }
+    const firestoreTask = (async () => {
+      try {
+        console.log(`[deleteProject] Starting Firestore recursive delete for project ${projectId}...`);
+        await db.recursiveDelete(projectRef);
+        console.log(`[deleteProject] Successfully deleted Firestore project ${projectId}`);
+      } catch (fErr) {
+        console.error("[deleteProject] Error in recursiveDelete:", fErr);
+        throw new HttpsError("internal", "Firestore database cleanup failed. Please try again.");
+      }
+    })();
 
-    // 5. Firestore recursive delete
-    try {
-      console.log(`[deleteProject] Starting Firestore recursive delete for project ${projectId}...`);
-      await db.recursiveDelete(projectRef);
-      console.log(`[deleteProject] Successfully deleted Firestore project ${projectId} and all subcollections.`);
-    } catch (fErr) {
-      console.error("[deleteProject] Error in recursiveDelete:", fErr);
-      throw new HttpsError("internal", "Firestore database cleanup failed. Please try again.");
-    }
-
-    console.log(`[deleteProject] Successfully deleted project ${projectId} in Cloudinary and Firestore!`);
+    await Promise.all([cloudinaryTask, firestoreTask]);
+    console.log(`[deleteProject] Successfully completed parallel deletion for project ${projectId}!`);
     return { ok: true };
   }
 );
