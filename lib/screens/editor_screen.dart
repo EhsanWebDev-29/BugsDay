@@ -99,13 +99,6 @@ Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
 }
 
-/// Background isolate function to decode raw image bytes off the UI thread
-Future<ui.Image> _decodeImageIsolate(Uint8List bytes) async {
-  final ui.Codec codec = await ui.instantiateImageCodec(bytes);
-  final ui.FrameInfo frame = await codec.getNextFrame();
-  return frame.image;
-}
-
 /// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
@@ -187,22 +180,32 @@ class _EditorScreenState extends State<EditorScreen> {
     try {
       final Stopwatch loadStopwatch = Stopwatch()..start();
       if (_currentImageFile == null || !await _currentImageFile!.exists()) return;
+      if (!mounted) return;
+      final MediaQueryData mediaQuery = MediaQuery.of(context);
       final Uint8List bytes = await _currentImageFile!.readAsBytes();
 
-      // Offload heavy image decoding from UI thread to background isolate
-      final ui.Image decodedImage = await compute(_decodeImageIsolate, bytes);
+      // Instantiate codec on main isolate (delegates asynchronously to C++ engine decoder)
+      // Downscale preview for display to save GPU/RAM memory without freezing UI
+      final double devicePixelRatio = mediaQuery.devicePixelRatio;
+      final int targetPreviewWidth = (mediaQuery.size.width * devicePixelRatio).clamp(360.0, 1080.0).round();
+      final ui.Codec codec = await ui.instantiateImageCodec(
+        bytes,
+        targetWidth: targetPreviewWidth,
+      );
+      final ui.FrameInfo frame = await codec.getNextFrame();
 
       loadStopwatch.stop();
-      debugPrint('[PERF] Image load & decode took ${loadStopwatch.elapsedMilliseconds} ms');
+      debugPrint('[PERF] Main isolate image decode took ${loadStopwatch.elapsedMilliseconds} ms (targetWidth: $targetPreviewWidth)');
 
       if (!mounted) return;
       setState(() {
         _rawImageBytes = bytes;
-        _decodedUiImage = decodedImage;
+        _decodedUiImage = frame.image;
         _isImageLoaded = true;
       });
-    } catch (e) {
-      debugPrint('[BugsDayCapture] Error loading UI image: $e');
+      debugPrint('[BugsDayCapture] Image loaded & decoded cleanly: ${bytes.length} bytes');
+    } catch (e, stack) {
+      debugPrint('[BugsDayCapture] Error loading UI image: $e\n$stack');
     }
   }
 
