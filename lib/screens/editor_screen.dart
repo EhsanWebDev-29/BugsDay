@@ -99,6 +99,13 @@ Future<Uint8List> _encodeJpgIsolate(Uint8List pngBytes) async {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
 }
 
+/// Background isolate function to decode raw image bytes off the UI thread
+Future<ui.Image> _decodeImageIsolate(Uint8List bytes) async {
+  final ui.Codec codec = await ui.instantiateImageCodec(bytes);
+  final ui.FrameInfo frame = await codec.getNextFrame();
+  return frame.image;
+}
+
 /// Screen for cropping, annotating (vector markup), and saving bug reports in Ladybug Theme
 class EditorScreen extends StatefulWidget {
   final String imagePath;
@@ -178,17 +185,22 @@ class _EditorScreenState extends State<EditorScreen> {
 
   Future<void> _loadUiImage() async {
     try {
+      final Stopwatch loadStopwatch = Stopwatch()..start();
       if (_currentImageFile == null || !await _currentImageFile!.exists()) return;
       final Uint8List bytes = await _currentImageFile!.readAsBytes();
-      final ui.Codec codec = await ui.instantiateImageCodec(bytes);
-      final ui.FrameInfo frame = await codec.getNextFrame();
+
+      // Offload heavy image decoding from UI thread to background isolate
+      final ui.Image decodedImage = await compute(_decodeImageIsolate, bytes);
+
+      loadStopwatch.stop();
+      debugPrint('[PERF] Image load & decode took ${loadStopwatch.elapsedMilliseconds} ms');
+
       if (!mounted) return;
       setState(() {
         _rawImageBytes = bytes;
-        _decodedUiImage = frame.image;
+        _decodedUiImage = decodedImage;
         _isImageLoaded = true;
       });
-      debugPrint('[BugsDayCapture] Image loaded & decoded: ${bytes.length} bytes');
     } catch (e) {
       debugPrint('[BugsDayCapture] Error loading UI image: $e');
     }
@@ -755,10 +767,13 @@ class _EditorScreenState extends State<EditorScreen> {
                         onPressed: !_isImageLoaded
                             ? null
                             : () {
+                                final Stopwatch cropStopwatch = Stopwatch()..start();
                                 debugPrint('[BugsDayCapture] Entering Crop Mode with raw bytes: ${_rawImageBytes?.length}');
                                 setState(() {
                                   _isCroppingMode = true;
                                 });
+                                cropStopwatch.stop();
+                                debugPrint('[PERF] Crop enter took ${cropStopwatch.elapsedMilliseconds} ms');
                               },
                       ),
                       IconButton(
